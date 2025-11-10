@@ -1,0 +1,17 @@
+# Runtime artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environments and secrets
+.venv/
+.env
+.env.*
+
+# Local data / exports
+data/*.db
+exports/
+
+# OS metadata
+.DS_Store
+Thumbs.db

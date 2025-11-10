@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sprint4-python-api
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app.api:create_app()" --bind 0.0.0.0:$PORT --log-file -
+    envVars:
+      - key: DB_VENDOR
+        value: sqlite
+      - key: DATA_DIR
+        value: /opt/render/project/src/data

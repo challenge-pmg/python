@@ -7,7 +7,7 @@ Aplicacao que evolui o entregavel da sprint 3 com persistencia em banco, menus c
 - `legacy/sprint3/` -> todo o material da sprint anterior organizado (subpastas `crud`, `db`, `menus`, `models`, `utils`).
 - `scripts/` -> automacoes (`seed.py`, `oracle_setup.py`) e pacote auxiliar.
 - `database/oracle/` -> scripts SQL (`create`, `drop`, `carga`) usados pelo `oracle_setup`.
-- `data/data.db` -> banco SQLite padrao (criado automaticamente caso nao exista).
+- `data/` -> pasta de armazenamento local (mantida no repo apenas com `.gitkeep`; o arquivo `data.db` e gerado em tempo de execucao).
 - `main.py` -> menu CLI (CRUD + integracoes).
 - `.env`, `.env.example` -> configuracao de credenciais (SQLite por padrao; Oracle opcional).
 
@@ -57,6 +57,25 @@ Endpoints principais:
 - Rotas extras Oracle (`/api/oracle/*`) reutilizam `app/oracle_crud.py` para quem tiver acesso ao banco institucional.
 
 O front-end (React/Vue/etc.) so precisa apontar para `http://localhost:5001/api/pacientes`. Como CLI e API compartilham `data/data.db`, qualquer alteracao refletira imediatamente entre as duas camadas.
+
+## Publicando no Render
+Este repositorio ja possui:
+- `requirements.txt` com o `gunicorn` adicionado;
+- `Procfile` com o comando `web: gunicorn "app.api:create_app()" --log-file -`;
+- `render.yaml` descrevendo um servico Python com `buildCommand` e `startCommand` prontos.
+
+Passos sugeridos:
+1. Faca o push para o GitHub.
+2. No painel do Render, crie um novo servico Web apontando para o repositorio.
+3. Render detectara o `render.yaml`; confirme os comandos sugeridos ou, manualmente, defina:
+   - Build: `pip install -r requirements.txt`
+   - Start: `gunicorn "app.api:create_app()" --bind 0.0.0.0:$PORT --log-file -`
+4. Configure as variaveis de ambiente indicadas no `render.yaml`:
+   - `DB_VENDOR=sqlite` (padrao)
+   - `DATA_DIR=/opt/render/project/src/data` para manter o banco dentro da aplicacao.
+5. Opcional: adicione variaveis complementares (`ORACLE_*`) se for conectar no banco institucional.
+
+> Observacao: o storage do Render e efemero em deploys gratuitos. Se precisar de persistencia entre releases, considere um Postgres gerenciado ou configure volumes persistentes.
 
 ## Video de ate 7 minutos
 Checklist sugerido para gravacao:
