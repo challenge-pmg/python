@@ -1,9 +1,10 @@
-from flask import Flask, jsonify, request, abort
-from flask_cors import CORS
-from app.models import create_tables
-from app import crud
-from app import oracle_crud
 import os
+
+from flask import Flask, abort, jsonify, request
+from flask_cors import CORS
+
+from app import crud, oracle_crud
+from app.models import create_tables
 
 def create_app():
     app = Flask(__name__)
@@ -26,11 +27,12 @@ def create_app():
         data = request.json or {}
         try:
             nome = data["nome"]
-            idade = int(data.get("idade") or 0)
+            idade_raw = data.get("idade")
+            idade = int(idade_raw) if str(idade_raw).isdigit() else None
             cidade = data.get("cidade")
             telefone = data.get("telefone")
         except Exception as e:
-            return jsonify({"error": "Dados inválidos", "detail": str(e)}), 400
+            return jsonify({"error": "Dados invalidos", "detail": str(e)}), 400
 
         new_id = crud.create_paciente(nome, idade, cidade, telefone)
         return jsonify({"id": new_id}), 201
@@ -40,11 +42,12 @@ def create_app():
         data = request.json or {}
         try:
             nome = data["nome"]
-            idade = int(data.get("idade") or 0)
+            idade_raw = data.get("idade")
+            idade = int(idade_raw) if str(idade_raw).isdigit() else None
             cidade = data.get("cidade")
             telefone = data.get("telefone")
         except Exception as e:
-            return jsonify({"error":"Dados inválidos","detail":str(e)}),400
+            return jsonify({"error":"Dados invalidos","detail":str(e)}),400
         rows = crud.update_paciente(pid, nome, idade, cidade, telefone)
         if rows == 0:
             abort(404)
@@ -65,11 +68,17 @@ def create_app():
      # ---------- NOVAS ROTAS ORACLE ----------
     @app.route("/api/oracle/usuarios", methods=["GET"])
     def get_usuarios():
-        return jsonify(oracle_crud.list_usuarios())
+        try:
+            return jsonify(oracle_crud.list_usuarios())
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
 
     @app.route("/api/oracle/consultas", methods=["GET"])
     def get_consultas():
-        return jsonify(oracle_crud.list_consultas_publicas())
+        try:
+            return jsonify(oracle_crud.list_consultas_publicas())
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
 
     @app.route("/api/oracle/feedback", methods=["POST"])
     def post_feedback():
@@ -87,5 +96,5 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    # roda em 5001 por padrão para não conflitar com 5000
+    # roda em 5001 por padrao para nao conflitar com 5000
     app.run(host="0.0.0.0", port=5001, debug=True)

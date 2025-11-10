@@ -1,62 +1,86 @@
+from contextlib import closing
+from typing import Dict, List, Optional
+
 from app.db import get_connection
 
-def list_pacientes():
-    conn = get_connection()
-    cur = conn.cursor()
-    try:
-        cur.execute("SELECT * FROM paciente ORDER BY id")
-        rows = cur.fetchall()
-        return [dict(row) for row in rows]
-    finally:
-        cur.close()
-        conn.close()
 
-def get_paciente(paciente_id):
-    conn = get_connection()
-    cur = conn.cursor()
-    try:
-        cur.execute("SELECT * FROM paciente WHERE id = ?", (paciente_id,))
+def _rows_to_dicts(rows) -> List[Dict]:
+    """Converte linhas do banco em dicionarios simples."""
+    return [dict(row) for row in rows]
+
+
+def list_pacientes() -> List[Dict]:
+    """Retorna todos os pacientes ordenados por ID."""
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cur:
+        cur.execute(
+            """
+            SELECT id, nome, idade, cidade, telefone, created_at, updated_at
+            FROM paciente
+            ORDER BY id
+            """
+        )
+        return _rows_to_dicts(cur.fetchall())
+
+
+def get_paciente(paciente_id: int) -> Optional[Dict]:
+    """Busca um paciente pelo ID."""
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cur:
+        cur.execute(
+            """
+            SELECT id, nome, idade, cidade, telefone, created_at, updated_at
+            FROM paciente
+            WHERE id = ?
+            """,
+            (paciente_id,),
+        )
         row = cur.fetchone()
         return dict(row) if row else None
-    finally:
-        cur.close()
-        conn.close()
 
-def create_paciente(nome, idade, cidade, telefone):
-    conn = get_connection()
-    cur = conn.cursor()
-    try:
+
+def create_paciente(
+    nome: str, idade: Optional[int], cidade: Optional[str], telefone: Optional[str]
+) -> int:
+    """Insere um novo paciente e retorna o ID criado."""
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cur:
         cur.execute(
-            "INSERT INTO paciente (nome, idade, cidade, telefone) VALUES (?,?,?,?)",
-            (nome, idade, cidade, telefone)
+            """
+            INSERT INTO paciente (nome, idade, cidade, telefone, created_at)
+            VALUES (?,?,?, ?, CURRENT_TIMESTAMP)
+            """,
+            (nome, idade, cidade, telefone),
         )
         conn.commit()
         return cur.lastrowid
-    finally:
-        cur.close()
-        conn.close()
 
-def update_paciente(paciente_id, nome, idade, cidade, telefone):
-    conn = get_connection()
-    cur = conn.cursor()
-    try:
+
+def update_paciente(
+    paciente_id: int,
+    nome: str,
+    idade: Optional[int],
+    cidade: Optional[str],
+    telefone: Optional[str],
+) -> int:
+    """Atualiza os dados de um paciente e retorna o numero de linhas afetadas."""
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cur:
         cur.execute(
-            "UPDATE paciente SET nome=?, idade=?, cidade=?, telefone=? WHERE id=?",
-            (nome, idade, cidade, telefone, paciente_id)
+            """
+            UPDATE paciente
+            SET nome = ?,
+                idade = ?,
+                cidade = ?,
+                telefone = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (nome, idade, cidade, telefone, paciente_id),
         )
         conn.commit()
         return cur.rowcount
-    finally:
-        cur.close()
-        conn.close()
 
-def delete_paciente(paciente_id):
-    conn = get_connection()
-    cur = conn.cursor()
-    try:
-        cur.execute("DELETE FROM paciente WHERE id=?", (paciente_id,))
+
+def delete_paciente(paciente_id: int) -> int:
+    """Remove um paciente definitivamente."""
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cur:
+        cur.execute("DELETE FROM paciente WHERE id = ?", (paciente_id,))
         conn.commit()
         return cur.rowcount
-    finally:
-        cur.close()
-        conn.close()
