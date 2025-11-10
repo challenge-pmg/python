@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
 from typing import List, Dict, Tuple
-from db.database import db, proximo_id
-from utils.validators import (input_nao_vazio, parse_datetime)
+from ..db.database import db, proximo_id
+from ..utils.validators import input_nao_vazio, parse_datetime
 
 def criar_consulta() -> None:
     print("\n📆 Agendar Consulta")
@@ -77,7 +77,7 @@ def atualizar_consulta() -> None:
 
         if tipo not in {"PRESENCIAL", "TELECONSULTA"}:
             raise ValueError("Tipo inválido.")
-        from utils.validators import parse_datetime
+        from ..utils.validators import parse_datetime
         try:
             parse_datetime(data_hora)
         except ValueError:

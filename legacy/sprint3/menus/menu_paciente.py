@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
-from crud.paciente_crud import (criar_paciente, listar_pacientes, atualizar_paciente,
-                                excluir_paciente, filtrar_pacientes_por_status,
-                                pacientes_em_tuplas)
-from utils.validators import input_nao_vazio
+from ..crud.paciente_crud import (
+    criar_paciente,
+    listar_pacientes,
+    atualizar_paciente,
+    excluir_paciente,
+    filtrar_pacientes_por_status,
+    pacientes_em_tuplas,
+)
+from ..utils.validators import input_nao_vazio
 
 def menu_pacientes() -> None:
     while True:

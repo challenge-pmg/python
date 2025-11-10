@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
-from crud.profissional_crud import (criar_profissional, listar_profissionais,
-                                    atualizar_profissional, excluir_profissional)
+from ..crud.profissional_crud import (
+    criar_profissional,
+    listar_profissionais,
+    atualizar_profissional,
+    excluir_profissional,
+)
 
 def menu_profissionais() -> None:
     while True:

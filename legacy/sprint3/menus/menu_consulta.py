@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
-from crud.consulta_crud import (criar_consulta, listar_consultas, atualizar_consulta,
-                                excluir_consulta, consultas_por_status, consultas_em_tuplas,
-                                consultas_matriz, imprimir_matriz)
-from utils.validators import input_nao_vazio
+from ..crud.consulta_crud import (
+    criar_consulta,
+    listar_consultas,
+    atualizar_consulta,
+    excluir_consulta,
+    consultas_por_status,
+    consultas_em_tuplas,
+    consultas_matriz,
+    imprimir_matriz,
+)
+from ..utils.validators import input_nao_vazio
 
 def menu_consultas() -> None:
     while True:

@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
-from db.database import db, proximo_id
-from utils.validators import (input_nao_vazio, validar_email, validar_tipo_profissional)
+from ..db.database import db, proximo_id
+from ..utils.validators import (
+    input_nao_vazio,
+    validar_email,
+    validar_tipo_profissional,
+)
 
 def criar_profissional() -> None:
     print("\n🧑‍⚕️ Cadastro de Profissional de Saúde")

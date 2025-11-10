@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
 from typing import List, Dict, Tuple
-from db.database import db, proximo_id
-from utils.validators import (input_nao_vazio, validar_cpf, validar_email,
-                              validar_sexo, validar_data, validar_status_pessoa)
+from ..db.database import db, proximo_id
+from ..utils.validators import (
+    input_nao_vazio,
+    validar_cpf,
+    validar_email,
+    validar_sexo,
+    validar_data,
+    validar_status_pessoa,
+)
 
 def criar_paciente() -> None:
     print("\n🧍 Cadastro de Paciente")
