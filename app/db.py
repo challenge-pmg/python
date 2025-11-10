@@ -16,9 +16,9 @@ DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 DEFAULT_SQLITE_PATH = DATA_DIR / "data.db"
 SQLITE_DB_PATH = Path(os.getenv("SQLITE_DB_PATH", DEFAULT_SQLITE_PATH))
 SQLITE_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-PRIMARY_DB_VENDOR: Literal["sqlite", "oracle"] = os.getenv("DB_VENDOR", "sqlite").lower()  # pragma: allowlist secret
+PRIMARY_DB_VENDOR: Literal["sqlite", "oracle"] = os.getenv("DB_VENDOR", "oracle").lower()  # pragma: allowlist secret
 
-# Variaveis para Oracle (opcional)
+# Variaveis para Oracle (obrigatorio quando DB_VENDOR=oracle)
 ORACLE_USER = os.getenv("ORACLE_USER", "RM565187")
 ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD", "220802")
 ORACLE_DSN = os.getenv("ORACLE_DSN", "oracle.fiap.com.br:1521/orcl")
@@ -51,8 +51,8 @@ def _get_oracle_connection():
 def get_connection(target_vendor: Optional[str] = None):
     """
     Retorna uma conexao ativa.
-    - Por padrao utiliza SQLite (`DB_VENDOR=sqlite`) compartilhando o arquivo data/data.db.
-    - Quando `target_vendor='oracle'`, tenta abrir uma conexao Oracle.
+    - Por padrao utiliza Oracle (`DB_VENDOR=oracle`).
+    - Quando `target_vendor='sqlite'`, usa o arquivo data/data.db.
     """
     vendor = (target_vendor or PRIMARY_DB_VENDOR).lower()
     if vendor == "oracle":

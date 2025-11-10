@@ -7,25 +7,33 @@ Aplicacao que evolui o entregavel da sprint 3 com persistencia em banco, menus c
 - `legacy/sprint3/` -> todo o material da sprint anterior organizado (subpastas `crud`, `db`, `menus`, `models`, `utils`).
 - `scripts/` -> automacoes (`seed.py`, `oracle_setup.py`) e pacote auxiliar.
 - `database/oracle/` -> scripts SQL (`create`, `drop`, `carga`) usados pelo `oracle_setup`.
-- `data/` -> pasta de armazenamento local (mantida no repo apenas com `.gitkeep`; o arquivo `data.db` e gerado em tempo de execucao).
+- `data/` -> pasta para artefatos locais (mantida apenas com `.gitkeep`; sem banco versionado).
 - `main.py` -> menu CLI (CRUD + integracoes).
-- `.env`, `.env.example` -> configuracao de credenciais (SQLite por padrao; Oracle opcional).
+- `.env.example` -> modelo com as variaveis Oracle; crie o seu `.env` copiando esse arquivo (o `.env` real foi removido do controle de versao).
 
 ## Pre-requisitos
 1. Python 3.12/3.13.
 2. Ambiente virtual ativo (`python -m venv .venv && .venv\\Scripts\\activate` no Windows).
-3. Dependencias instaladas: `pip install -r requirements.txt`
-   - Para usar Oracle, instale tambem `pip install oracledb` e configure o Instant Client.
+3. Dependencias instaladas: `pip install -r requirements.txt` (inclui `oracledb`, nao precisa de Instant Client porque usamos o driver em modo thin).
+4. Acesso ao Oracle institucional (credenciais RM + senha) e permissao para executar os scripts `create/drop/seed`.
 
-## Banco de dados
-- Por padrao `DB_VENDOR=sqlite` e os dados ficam em `data/data.db`. A funcao `create_tables()` cria automaticamente a tabela `paciente` (id, nome, idade, cidade, telefone, timestamps).
-- Para apontar para Oracle, defina `DB_VENDOR=oracle` no `.env` e preencha `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`. Nesse modo o CLI nao cria tabelas - espera que ja existam.
-- Execute `python scripts/seed.py` para inserir dados de demonstracao (a seed eh idempotente).
-- Para preparar o Oracle institucional, rode:
-  - `python scripts/oracle_setup.py --action drop` (opcional para limpar)
-  - `python scripts/oracle_setup.py --action create`
-  - `python scripts/oracle_setup.py --action seed`
-  Esses comandos utilizam os arquivos `create_pgr_sprint4.sql`, `drop_pgr_sprint4.sql` e `carga_dados.sql` que agora ficam em `database/oracle`.
+## Banco de dados (Oracle por padrao)
+- `DB_VENDOR` agora assume `oracle` como valor padrao.
+- Configure o `.env` (copiando `.env.example`) com:
+  ```
+  DB_VENDOR=oracle
+  ORACLE_USER=RM000000
+  ORACLE_PASSWORD=*****
+  ORACLE_DSN=oracle.fiap.com.br:1521/orcl
+  ```
+- Rode os scripts de criacao/carga diretamente no Oracle:
+  ```
+  python scripts/oracle_setup.py --action drop   # opcional
+  python scripts/oracle_setup.py --action create
+  python scripts/oracle_setup.py --action seed
+  ```
+  Eles utilizam os arquivos em `database/oracle/`.
+- A CLI/API consome o mesmo banco Oracle. Se precisar, ainda e possivel usar SQLite definindo `DB_VENDOR=sqlite`, `DATA_DIR` e `SQLITE_DB_PATH`, mas esse fluxo nao e mais o padrao do projeto.
 
 ## Menu CLI (CRUD + integracoes)
 ```
@@ -34,7 +42,7 @@ python main.py
 Recursos atendidos:
 - **Menu principal** -> submenus para `Pacientes` (listar, consultar ID, inserir, atualizar, excluir) e `Integracoes`.
 - **Integracoes** -> exportar JSON, consumir API publica (Dog API), consultar o backend Flask e disparar os scripts Oracle (`create/drop/seed`) sem sair da CLI.
-- Todos os comandos usam o mesmo banco que a API web, garantindo que alteracoes feitas no CLI aparecam automaticamente no front-end e vice-versa.
+- Todos os comandos usam o mesmo banco Oracle que a API web, garantindo que alteracoes feitas no CLI aparecam automaticamente no front-end e vice-versa.
 
 ## Exportacao de consultas para JSON
 No submenu de integracoes escolha a opcao 1. O arquivo padrao e salvo em `exports/pacientes.json`, mas pode ser customizado na hora.
@@ -56,7 +64,7 @@ Endpoints principais:
 - `GET /api/health` -> health-check para automacao/monitoramento.
 - Rotas extras Oracle (`/api/oracle/*`) reutilizam `app/oracle_crud.py` para quem tiver acesso ao banco institucional.
 
-O front-end (React/Vue/etc.) so precisa apontar para `http://localhost:5001/api/pacientes`. Como CLI e API compartilham `data/data.db`, qualquer alteracao refletira imediatamente entre as duas camadas.
+O front-end (React/Vue/etc.) so precisa apontar para `http://localhost:5001/api/pacientes`. Como CLI e API compartilham o mesmo Oracle, qualquer alteracao refletira imediatamente entre as camadas.
 
 ## Publicando no Render
 Este repositorio ja possui:
@@ -70,10 +78,10 @@ Passos sugeridos:
 3. Render detectara o `render.yaml`; confirme os comandos sugeridos ou, manualmente, defina:
    - Build: `pip install -r requirements.txt`
    - Start: `gunicorn "app.api:create_app()" --bind 0.0.0.0:$PORT --log-file -`
-4. Configure as variaveis de ambiente indicadas no `render.yaml`:
-   - `DB_VENDOR=sqlite` (padrao)
-   - `DATA_DIR=/opt/render/project/src/data` para manter o banco dentro da aplicacao.
-5. Opcional: adicione variaveis complementares (`ORACLE_*`) se for conectar no banco institucional.
+4. Configure as variaveis de ambiente indicadas no `render.yaml` (ou direto no painel):
+   - `DB_VENDOR=oracle`
+   - `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN` (no Render recomendamos criar secrets com os nomes `oracle-user`, `oracle-password`, `oracle-dsn`, pois o `render.yaml` ja referencia esses secrets).
+5. Se for usar SQLite por algum motivo, substitua `DB_VENDOR` e inclua `DATA_DIR`/`SQLITE_DB_PATH`, mas lembre-se de ajustar o servico manualmente.
 
 > Observacao: o storage do Render e efemero em deploys gratuitos. Se precisar de persistencia entre releases, considere um Postgres gerenciado ou configure volumes persistentes.
 
