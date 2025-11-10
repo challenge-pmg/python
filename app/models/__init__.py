@@ -1,0 +1,33 @@
+from .entities import (
+    AcessoTeleconsulta,
+    Consulta,
+    Disponibilidade,
+    FeedbackConsulta,
+    MensagemAutomatica,
+    Paciente,
+    Profissional,
+    TipoConsulta,
+    TipoProfissional,
+    Usuario,
+    RoleEnum,
+    StatusDisponibilidade,
+    StatusConsulta,
+    StatusPessoa,
+)
+
+__all__ = [
+    "Usuario",
+    "Paciente",
+    "TipoProfissional",
+    "Profissional",
+    "Disponibilidade",
+    "Consulta",
+    "MensagemAutomatica",
+    "FeedbackConsulta",
+    "AcessoTeleconsulta",
+    "RoleEnum",
+    "StatusPessoa",
+    "StatusDisponibilidade",
+    "StatusConsulta",
+    "TipoConsulta",
+]

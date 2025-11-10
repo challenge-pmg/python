@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+  keepalive:
+    image: python:3.12-slim
+    volumes:
+      - ./scripts/keep_alive.py:/keep_alive.py
+    command: ["python", "/keep_alive.py"]
+    env_file:
+      - .env

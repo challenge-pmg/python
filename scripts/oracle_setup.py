@@ -16,7 +16,9 @@ import argparse
 from pathlib import Path
 from typing import Iterable
 
-from app.db import get_connection
+from sqlalchemy import text
+
+from app.core.database import engine
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 SQL_DIR = BASE_DIR / "database" / "oracle"
@@ -69,11 +71,9 @@ def run_sql(action: str) -> None:
     sql_text = sql_path.read_text(encoding="utf-8")
     statements = _split_statements(sql_text)
 
-    with get_connection("oracle") as conn:
-        with conn.cursor() as cur:
-            for stmt in statements:
-                cur.execute(stmt)
-        conn.commit()
+    with engine.begin() as conn:
+        for stmt in statements:
+            conn.execute(text(stmt))
     print(f"Acao '{action}' executada com sucesso usando {sql_path.name}.")
 
 

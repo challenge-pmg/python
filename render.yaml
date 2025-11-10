@@ -4,13 +4,17 @@ services:
     env: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn "app.api:create_app()" --bind 0.0.0.0:$PORT --log-file -
+    startCommand: gunicorn "app.main:app" -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT --log-file -
     envVars:
-      - key: DB_VENDOR
-        value: oracle
-      - key: ORACLE_USER
+      - key: DB_USERNAME
         fromSecret: oracle-user
-      - key: ORACLE_PASSWORD
+      - key: DB_PASSWORD
         fromSecret: oracle-password
-      - key: ORACLE_DSN
+      - key: DB_DSN
         fromSecret: oracle-dsn
+      - key: PROFISSIONAL_ACCESS_CODE
+        value: HCPRO123
+      - key: TELECONSULTA_BASE_URL
+        value: https://meet.hc.com/rooms/
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173,https://hc-teleconsulta-pg.vercel.app
