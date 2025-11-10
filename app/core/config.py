@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     PROFISSIONAL_ACCESS_CODE: str
     TELECONSULTA_BASE_URL: str = "https://meet.hc-teleconsulta.com/rooms/"
 
-    ALLOWED_ORIGINS: str = "http://localhost:5173,https://hc-teleconsulta-pg.vercel.app"
+    ALLOWED_ORIGINS: str = "*"
 
     KEEP_ALIVE_PING_URL: str | None = None
     KEEP_ALIVE_INTERVAL: int = 300
